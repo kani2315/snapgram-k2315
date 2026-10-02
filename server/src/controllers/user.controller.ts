@@ -21,8 +21,8 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
     const formattedUsers = users.map((u) => ({
       ...u,
       id: u._id.toString(),
-      $id: u._id.toString(),
-      $createdAt: u.createdAt,
+      _id: u._id.toString(),
+      createdAt: u.createdAt,
     }));
 
     res.status(200).json({
@@ -63,16 +63,16 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
     const formattedPosts = posts.map((p) => ({
       ...p,
       id: p._id.toString(),
-      $id: p._id.toString(),
-      $createdAt: p.createdAt,
+      _id: p._id.toString(),
+      createdAt: p.createdAt,
     }));
 
     res.status(200).json({
       success: true,
       ...user,
       id: user._id.toString(),
-      $id: user._id.toString(),
-      $createdAt: user.createdAt,
+      _id: user._id.toString(),
+      createdAt: user.createdAt,
       posts: formattedPosts,
       followersCount,
       followingCount,
@@ -133,7 +133,8 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
       message: "Profile updated successfully",
       user: {
         ...user.toJSON(),
-        $id: user._id.toString(),
+        id: user._id.toString(),
+        _id: user._id.toString(),
       },
     });
   } catch (error) {
@@ -231,10 +232,11 @@ export const getUserFollowers = async (req: Request, res: Response): Promise<voi
 
     const formatted = followers.map((f) => {
       const u = f.follower as any;
+      const id = u?._id?.toString() || u?.id;
       return {
         ...u,
-        id: u?._id?.toString() || u?.id,
-        $id: u?._id?.toString() || u?.id,
+        id,
+        _id: id,
         followRecordId: f._id.toString(),
       };
     });
@@ -267,10 +269,11 @@ export const getUserFollowing = async (req: Request, res: Response): Promise<voi
 
     const formatted = following.map((f) => {
       const u = f.following as any;
+      const id = u?._id?.toString() || u?.id;
       return {
         ...u,
-        id: u?._id?.toString() || u?.id,
-        $id: u?._id?.toString() || u?.id,
+        id,
+        _id: id,
         followRecordId: f._id.toString(),
       };
     });

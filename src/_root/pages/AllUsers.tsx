@@ -22,11 +22,20 @@ const AllUsers = () => {
           <Loader />
         ) : (
           <ul className="user-grid">
-            {creators?.documents?.filter((creator: any) => creator.$id !== currentUser.id).map((creator: any) => (
-              <li key={creator?.$id} className="flex-1 min-w-[200px] w-full  ">
-                <UserCard user={creator} />
-              </li>
-            ))}
+            {creators?.documents
+              ?.filter((creator: any) => {
+                const cId = creator.id || creator._id || creator.$id;
+                const myId = currentUser.id || (currentUser as any).$id;
+                return cId !== myId;
+              })
+              .map((creator: any) => {
+                const creatorId = creator.id || creator._id || creator.$id;
+                return (
+                  <li key={creatorId} className="flex-1 min-w-[200px] w-full  ">
+                    <UserCard user={creator} />
+                  </li>
+                );
+              })}
           </ul>
         )}
       </div>

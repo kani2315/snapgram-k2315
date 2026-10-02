@@ -34,7 +34,6 @@ const commentSchema = new Schema<ICommentSchema>(
     toJSON: {
       transform(_doc, ret: Record<string, any>) {
         ret.id = ret._id.toString();
-        ret.$id = ret._id.toString();
         delete ret._id;
         delete ret.__v;
         return ret;

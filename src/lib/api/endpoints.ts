@@ -25,9 +25,11 @@ export async function createUserAccount(user: INewUser) {
       localStorage.setItem("accessToken", data.accessToken);
     }
 
+    const id = data.user.id || data.user._id;
     return {
       ...data.user,
-      $id: data.user.id || data.user._id,
+      id,
+      _id: id,
     };
   } catch (error: any) {
     console.error("createUserAccount error:", error.response?.data || error.message);
@@ -43,9 +45,11 @@ export async function signInAccount(user: { email: string; password: string }) {
       localStorage.setItem("accessToken", data.accessToken);
     }
 
+    const id = data.user.id || data.user._id;
     return {
       ...data.user,
-      $id: data.user.id || data.user._id,
+      id,
+      _id: id,
     };
   } catch (error: any) {
     console.error("signInAccount error:", error.response?.data || error.message);
@@ -70,9 +74,11 @@ export async function getCurrentUser(): Promise<IUserDocument | null> {
     const { data } = await apiClient.get("/auth/me");
     if (!data.user) return null;
 
+    const id = data.user.id || data.user._id;
     return {
       ...data.user,
-      $id: data.user.id || data.user._id,
+      id,
+      _id: id,
     } as IUserDocument;
   } catch (error: any) {
     return null;
@@ -98,9 +104,11 @@ export async function createPost(post: INewPost): Promise<IPostDocument> {
       headers: { "Content-Type": "multipart/form-data" },
     });
 
+    const id = data.post.id || data.post._id;
     return {
       ...data.post,
-      $id: data.post.id || data.post._id,
+      id,
+      _id: id,
     } as IPostDocument;
   } catch (error: any) {
     console.error("createPost error:", error.response?.data || error.message);
@@ -282,7 +290,7 @@ export async function followUser(_followerId: string, followingId: string) {
     const { data } = await apiClient.post(`/users/${followingId}/follow`);
     return {
       ...data,
-      $id: followingId,
+      id: followingId,
     };
   } catch (error: any) {
     console.error("followUser error:", error);
@@ -295,7 +303,7 @@ export async function unfollowUser(targetUserId: string) {
     const { data } = await apiClient.delete(`/users/${targetUserId}/follow`);
     return {
       ...data,
-      $id: targetUserId,
+      id: targetUserId,
       status: "Ok",
     };
   } catch (error: any) {

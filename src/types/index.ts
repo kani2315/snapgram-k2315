@@ -1,6 +1,14 @@
-import { Models } from "appwrite";
+export interface IBaseDocument {
+  id: string;
+  _id?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  $id?: string;
+  $createdAt?: string;
+  $updatedAt?: string;
+}
 
-export interface IUserDocument extends Models.Document {
+export interface IUserDocument extends IBaseDocument {
   name: string;
   username: string;
   email: string;
@@ -13,14 +21,16 @@ export interface IUserDocument extends Models.Document {
   imageId: string;
 }
 
-export interface IPostDocument extends Models.Document {
+export interface IPostDocument extends IBaseDocument {
   caption: string;
   tags: string[];
   imageUrl: string;
   imageId: string;
   location: string;
   creator: IUserDocument;
-  likes: IUserDocument[];
+  likes: any[];
+  likesCount?: number;
+  commentsCount?: number;
 }
 
 export type INavLink = {
@@ -65,6 +75,7 @@ export type IUser = {
   bio: string;
   following?: string[];
   saves?: string[];
+  $id?: string;
 };
 
 export type INewUser = {

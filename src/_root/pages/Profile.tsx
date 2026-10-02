@@ -43,15 +43,18 @@ const Profile = () => {
   const followingCount = followingObj?.documents.length || 0;
 
   const targetId = id || "";
+  const currentUserId = user.id || (user as any).$id;
+  const profileUserId = currentUser?.id || currentUser?._id || (currentUser as any)?.$id;
+  const isCurrentUser = Boolean(currentUserId && profileUserId && currentUserId === profileUserId);
 
   const isFollowing = 
     (user.following && user.following.includes(targetId)) ||
     Boolean(
       currentUserFollowingObj?.documents?.some(
         (record: any) =>
-          record.$id === targetId ||
           record.id === targetId ||
           record._id === targetId ||
+          record.$id === targetId ||
           record.following === targetId
       )
     );
@@ -114,11 +117,11 @@ const Profile = () => {
           </div>
 
           <div className="flex justify-center gap-4">
-            <div className={`${user.id !== currentUser.$id && "hidden"}`}>
+            <div className={`${!isCurrentUser && "hidden"}`}>
               <Link
-                to={`/update-profile/${currentUser.$id}`}
+                to={`/update-profile/${profileUserId}`}
                 className={`h-12 bg-dark-4 px-5 text-light-1 flex-center gap-2 rounded-lg ${
-                  user.id !== currentUser.$id && "hidden"
+                  !isCurrentUser && "hidden"
                 }`}>
                 <img
                   src={"/assets/icons/edit.svg"}
@@ -131,7 +134,7 @@ const Profile = () => {
                 </p>
               </Link>
             </div>
-            <div className={`${user.id === id && "hidden"}`}>
+            <div className={`${currentUserId === id && "hidden"}`}>
               <Button type="button" onClick={handleFollow} disabled={isProcessing} className={`px-8 ${isFollowing ? "shad-button_dark_4" : "shad-button_primary"}`}>
                 {isProcessing ? "Loading..." : isFollowing ? "Following" : "Follow"}
               </Button>
@@ -140,7 +143,7 @@ const Profile = () => {
         </div>
       </div>
 
-      {currentUser.$id === user.id && (
+      {isCurrentUser && (
         <div className="flex max-w-5xl w-full">
           <Link
             to={`/profile/${id}`}
@@ -176,7 +179,7 @@ const Profile = () => {
           index
           element={<GridPostList posts={currentUser.posts || []} showUser={false} />}
         />
-        {currentUser.$id === user.id && (
+        {isCurrentUser && (
           <Route path="/liked-posts" element={<LikedPosts />} />
         )}
       </Routes>

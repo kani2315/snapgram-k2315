@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Models } from "appwrite";
+import { IPostDocument } from "@/types";
 
 import { useCreateComment, useGetPostComments } from "@/lib/react-query/queries";
 import { Button } from "../ui/button";
 import { Loader } from "../shared";
 
 type PostCommentsProps = {
-  post: Models.Document;
+  post: IPostDocument | any;
   currentUser: any;
 };
 
 const PostComments = ({ post, currentUser }: PostCommentsProps) => {
-  const { data: comments, isLoading } = useGetPostComments(post.$id);
+  const postId = post.id || post._id || (post as any).$id;
+  const { data: comments, isLoading } = useGetPostComments(postId);
   const { mutate: createComment, isLoading: isCreatingComment } = useCreateComment();
   const [content, setContent] = useState("");
 
@@ -21,8 +22,8 @@ const PostComments = ({ post, currentUser }: PostCommentsProps) => {
     if (!content.trim()) return;
 
     createComment({
-      postId: post.$id,
-      userId: currentUser.id,
+      postId,
+      userId: currentUser.id || currentUser._id,
       content,
     });
     setContent("");
@@ -39,23 +40,27 @@ const PostComments = ({ post, currentUser }: PostCommentsProps) => {
         ) : comments?.documents.length === 0 ? (
           <p className="text-light-3 small-regular">No comments yet. Be the first to comment!</p>
         ) : (
-          comments?.documents.map((comment) => (
-            <div key={comment.$id} className="flex gap-3 items-start">
-              <Link to={`/profile/${comment.creator.$id}`}>
-                <img
-                  src={comment.creator?.imageUrl || "/assets/icons/profile-placeholder.svg"}
-                  alt="creator"
-                  className="w-8 h-8 rounded-full"
-                />
-              </Link>
-              <div className="flex flex-col gap-1 bg-dark-4 p-3 rounded-lg w-full">
-                <Link to={`/profile/${comment.creator.$id}`}>
-                  <p className="base-medium text-light-1">{comment.creator.name}</p>
+          comments?.documents.map((comment: any) => {
+            const commentId = comment.id || comment._id || comment.$id;
+            const creatorId = comment.creator?.id || comment.creator?._id || comment.creator?.$id;
+            return (
+              <div key={commentId} className="flex gap-3 items-start">
+                <Link to={`/profile/${creatorId}`}>
+                  <img
+                    src={comment.creator?.imageUrl || "/assets/icons/profile-placeholder.svg"}
+                    alt="creator"
+                    className="w-8 h-8 rounded-full"
+                  />
                 </Link>
-                <p className="small-regular text-light-2">{comment.content}</p>
+                <div className="flex flex-col gap-1 bg-dark-4 p-3 rounded-lg w-full">
+                  <Link to={`/profile/${creatorId}`}>
+                    <p className="base-medium text-light-1">{comment.creator.name}</p>
+                  </Link>
+                  <p className="small-regular text-light-2">{comment.content}</p>
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
