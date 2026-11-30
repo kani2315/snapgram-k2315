@@ -1,5 +1,4 @@
 
-import { Models } from "appwrite";
 import { IPostDocument } from "@/types";
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
@@ -19,8 +18,8 @@ type PostStatsProps = {
 
 const PostStats = ({ post, userId }: PostStatsProps) => {
   const location = useLocation();
-  const likesList = (post.likes || []).map((user: Models.Document | string) => 
-    typeof user === 'string' ? user : user.$id
+  const likesList = (post.likes || []).map((u: any) => 
+    typeof u === 'string' ? u : (u.id || u._id || u.$id)
   );
 
   const [likes, setLikes] = useState<string[]>(likesList);
@@ -32,18 +31,19 @@ const PostStats = ({ post, userId }: PostStatsProps) => {
 
   const { data: currentUser } = useGetCurrentUser();
 
-  const targetPostId = post?.$id || (post as any)?.id || (post as any)?._id;
+  const targetPostId = post?.id || post?._id || (post as any)?.$id;
 
   const savedPostRecord = (currentUser?.saves || (currentUser as any)?.save || []).find(
     (record: any) => {
       if (!record) return false;
       const recPostId =
-        record.post?.$id ||
         record.post?.id ||
         record.post?._id ||
         (typeof record.post === "string" ? record.post : null) ||
-        record.$id ||
-        record.id;
+        record.post?.$id ||
+        record.id ||
+        record._id ||
+        record.$id;
       return recPostId === targetPostId;
     }
   );
@@ -79,15 +79,15 @@ const PostStats = ({ post, userId }: PostStatsProps) => {
     if (savedPostRecord) {
       setIsSaved(false);
       const recordId =
-        savedPostRecord.$id ||
         savedPostRecord.id ||
         savedPostRecord._id ||
+        savedPostRecord.$id ||
         targetPostId;
       return deleteSavePost(recordId);
     }
 
     savePost({
-      userId: userId || currentUser?.$id || (currentUser as any)?.id,
+      userId: userId || currentUser?.id || currentUser?._id || (currentUser as any)?.$id,
       postId: targetPostId,
     });
     setIsSaved(true);

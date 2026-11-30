@@ -17,13 +17,27 @@ const PostCard = ({ post }: PostCardProps) => {
   const { user } = useUserContext();
   const { mutate: deletePost } = useDeletePost();
 
-  if (!post.creator) return;
+  if (!post.creator) return null;
+
+  const currentUserId = user.id || (user as any).$id;
+  const creatorId =
+    post.creator.id ||
+    post.creator._id ||
+    (post.creator as any).$id;
+  const postId = post.id || post._id || (post as any).$id;
+  const postDate = post.createdAt || (post as any).$createdAt;
+
+  const isAuthor = Boolean(
+    currentUserId &&
+    creatorId &&
+    currentUserId === creatorId
+  );
 
   return (
     <div className="post-card">
       <div className="flex-between">
         <div className="flex items-center gap-3">
-          <Link to={`/profile/${post.creator.$id}`}>
+          <Link to={`/profile/${creatorId}`}>
             <img
               src={
                 post.creator?.imageUrl ||
@@ -40,7 +54,7 @@ const PostCard = ({ post }: PostCardProps) => {
             </p>
             <div className="flex-center gap-2 text-light-3">
               <p className="subtle-semibold lg:small-regular ">
-                {multiFormatDateString(post.$createdAt)}
+                {multiFormatDateString(postDate)}
               </p>
               •
               <p className="subtle-semibold lg:small-regular">
@@ -51,17 +65,10 @@ const PostCard = ({ post }: PostCardProps) => {
         </div>
 
         <div className="flex gap-2">
-          {Boolean(
-            (user.id || (user as any).$id) &&
-            ((user.id === post.creator.$id) ||
-             (user.id === (post.creator as any).id) ||
-             (user.id === (post.creator as any)._id) ||
-             ((user as any).$id === post.creator.$id) ||
-             ((user as any).$id === (post.creator as any).id))
-          ) && (
+          {isAuthor && (
             <>
               <Link
-                to={`/update-post/${post.$id || (post as any).id}`}
+                to={`/update-post/${postId}`}
               >
                 <img
                   src={"/assets/icons/edit.svg"}
@@ -74,7 +81,7 @@ const PostCard = ({ post }: PostCardProps) => {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  deletePost({ postId: post.$id || (post as any).id, imageId: post.imageId });
+                  deletePost({ postId, imageId: post.imageId });
                 }}
                 variant="ghost"
                 className="p-0 h-auto"
@@ -91,7 +98,7 @@ const PostCard = ({ post }: PostCardProps) => {
         </div>
       </div>
 
-      <Link to={`/posts/${post.$id}`}>
+      <Link to={`/posts/${postId}`}>
         <div className="small-medium lg:base-medium py-5">
           <p>{post.caption}</p>
           <ul className="flex gap-1 mt-2">

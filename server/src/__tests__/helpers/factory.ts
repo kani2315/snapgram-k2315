@@ -41,7 +41,7 @@ export async function createUser(app: Express, overrides: Partial<TestUser> = {}
 
   return {
     ...payload,
-    id: res.body.user.id ?? res.body.user.$id,
+    id: res.body.user.id ?? res.body.user._id,
     accessToken: res.body.accessToken,
     cookie: res.headers["set-cookie"] as unknown as string[],
   };

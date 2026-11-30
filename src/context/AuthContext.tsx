@@ -46,8 +46,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const currentAccount = await getCurrentUser();
       if (currentAccount) {
+        const userId = currentAccount.id || currentAccount._id || (currentAccount as any).$id;
         setUser({
-          id: currentAccount.$id,
+          id: userId,
+          $id: userId,
           name: currentAccount.name,
           username: currentAccount.username,
           email: currentAccount.email,

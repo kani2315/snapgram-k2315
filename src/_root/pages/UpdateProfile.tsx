@@ -49,8 +49,9 @@ const UpdateProfile = () => {
 
   // Handler
   const handleUpdate = async (value: z.infer<typeof ProfileValidation>) => {
+    const userId = currentUser.id || currentUser._id || (currentUser as any).$id;
     const updatedUser = await updateUser({
-      userId: currentUser.$id,
+      userId,
       name: value.name,
       bio: value.bio,
       file: value.file,

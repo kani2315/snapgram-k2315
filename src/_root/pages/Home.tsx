@@ -41,11 +41,14 @@ const Home = () => {
             <Loader />
           ) : (
             <ul className="flex flex-col flex-1 gap-9 w-full ">
-              {posts?.documents?.map((post: any) => (
-                <li key={post.$id} className="flex justify-center w-full">
-                  <PostCard post={post} />
-                </li>
-              ))}
+              {posts?.documents?.map((post: any) => {
+                const postId = post.id || post._id || post.$id;
+                return (
+                  <li key={postId} className="flex justify-center w-full">
+                    <PostCard post={post} />
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
@@ -57,11 +60,20 @@ const Home = () => {
           <Loader />
         ) : (
           <ul className="grid 2xl:grid-cols-2 gap-6">
-            {creators?.documents?.filter((creator: any) => creator.$id !== currentUser.id).map((creator: any) => (
-              <li key={creator?.$id}>
-                <UserCard user={creator} />
-              </li>
-            ))}
+            {creators?.documents
+              ?.filter((creator: any) => {
+                const cId = creator.id || creator._id || creator.$id;
+                const myId = currentUser.id || (currentUser as any).$id;
+                return cId !== myId;
+              })
+              .map((creator: any) => {
+                const creatorId = creator.id || creator._id || creator.$id;
+                return (
+                  <li key={creatorId}>
+                    <UserCard user={creator} />
+                  </li>
+                );
+              })}
           </ul>
         )}
       </div>

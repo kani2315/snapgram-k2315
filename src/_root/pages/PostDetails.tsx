@@ -19,13 +19,26 @@ const PostDetails = () => {
   const { user } = useUserContext();
 
   const { data: post, isLoading } = useGetPostById(id);
+
+  const currentUserId = user.id || (user as any).$id;
+  const creatorId =
+    post?.creator?.id ||
+    post?.creator?._id ||
+    (post?.creator as any)?.$id;
+
+  const isAuthor = Boolean(
+    currentUserId &&
+    creatorId &&
+    currentUserId === creatorId
+  );
+
   const { data: userPosts, isLoading: isUserPostLoading } = useGetUserPosts(
-    post?.creator.$id
+    creatorId
   );
   const { mutate: deletePost } = useDeletePost();
 
   const relatedPosts = (userPosts as any)?.documents.filter(
-    (userPost: any) => userPost.$id !== id
+    (userPost: any) => (userPost.id || userPost._id || userPost.$id) !== id
   ) as IPostDocument[];
 
   const handleDeletePost = () => {
@@ -63,7 +76,7 @@ const PostDetails = () => {
           <div className="post_details-info">
             <div className="flex-between w-full">
               <Link
-                to={`/profile/${post?.creator.$id}`}
+                to={`/profile/${creatorId}`}
                 className="flex items-center gap-3">
                 <img
                   src={
@@ -79,7 +92,7 @@ const PostDetails = () => {
                   </p>
                   <div className="flex-center gap-2 text-light-3">
                     <p className="subtle-semibold lg:small-regular ">
-                      {multiFormatDateString(post?.$createdAt)}
+                      {multiFormatDateString(post?.createdAt || (post as any)?.$createdAt)}
                     </p>
                     •
                     <p className="subtle-semibold lg:small-regular">
@@ -90,18 +103,10 @@ const PostDetails = () => {
               </Link>
 
               <div className="flex-center gap-4">
-                {Boolean(
-                  (user.id || (user as any).$id) &&
-                  post?.creator &&
-                  ((user.id === post.creator.$id) ||
-                   (user.id === (post.creator as any).id) ||
-                   (user.id === (post.creator as any)._id) ||
-                   ((user as any).$id === post.creator.$id) ||
-                   ((user as any).$id === (post.creator as any).id))
-                ) && (
+                {isAuthor && (
                   <>
                     <Link
-                      to={`/update-post/${post?.$id || (post as any)?.id}`}
+                      to={`/update-post/${post?.id || post?._id || (post as any)?.$id}`}
                     >
                       <img
                         src={"/assets/icons/edit.svg"}

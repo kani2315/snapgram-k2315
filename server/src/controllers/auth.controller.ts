@@ -268,17 +268,17 @@ export const getCurrentUser = async (req: Request, res: Response): Promise<void>
         return {
           ...s,
           id: s._id.toString(),
-          $id: s._id.toString(),
+          _id: s._id.toString(),
           post: {
             ...postObj,
             id: postObj._id?.toString(),
-            $id: postObj._id?.toString(),
+            _id: postObj._id?.toString(),
             imageUrl: postObj.imageUrl,
             creator: postObj.creator
               ? {
                   ...postObj.creator,
                   id: postObj.creator._id?.toString(),
-                  $id: postObj.creator._id?.toString(),
+                  _id: postObj.creator._id?.toString(),
                 }
               : null,
           },
@@ -290,7 +290,7 @@ export const getCurrentUser = async (req: Request, res: Response): Promise<void>
       user: {
         ...req.user.toJSON(),
         id: req.user._id.toString(),
-        $id: req.user._id.toString(),
+        _id: req.user._id.toString(),
         saves: formattedSaves,
         save: formattedSaves,
         following: followingIds,

@@ -51,9 +51,10 @@ const PostForm = ({ post, action }: PostFormProps) => {
   const handleSubmit = async (value: z.infer<typeof PostValidation>) => {
     // ACTION = UPDATE
     if (post && action === "Update") {
+      const postId = post.id || post._id || (post as any).$id;
       const updatedPost = await updatePost({
         ...value,
-        postId: post.$id,
+        postId,
         imageId: post.imageId,
         imageUrl: post.imageUrl,
       });
@@ -63,7 +64,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
           title: `${action} post failed. Please try again.`,
         });
       }
-      return navigate(`/posts/${post.$id}`);
+      return navigate(`/posts/${postId}`);
     }
 
     // ACTION = CREATE

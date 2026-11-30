@@ -14,6 +14,31 @@ const parseTags = (rawTags?: string): string[] => {
     .filter((tag) => tag.length > 0);
 };
 
+// Helper to format post for client consistency (mapping _id to id)
+const formatPost = (post: any) => {
+  if (!post) return post;
+  const raw = post.toJSON ? post.toJSON() : post;
+
+  const id = (raw._id || raw.id)?.toString();
+
+  let creator = raw.creator;
+  if (creator && typeof creator === "object") {
+    const creatorId = (creator._id || creator.id)?.toString();
+    creator = {
+      ...creator,
+      id: creatorId,
+      _id: creatorId,
+    };
+  }
+
+  return {
+    ...raw,
+    id,
+    _id: id,
+    creator,
+  };
+};
+
 // ============================================================
 // CREATE POST
 // ============================================================
@@ -54,7 +79,7 @@ export const createPost = async (req: Request, res: Response): Promise<void> => 
     res.status(201).json({
       success: true,
       message: "Post created successfully",
-      post: populatedPost.toJSON(),
+      post: formatPost(populatedPost),
     });
   } catch (error) {
     console.error("CreatePost Error:", error);
@@ -83,12 +108,7 @@ export const getRecentPosts = async (_req: Request, res: Response): Promise<void
       .lean();
 
     // Map _id to id for client consistency
-    const formattedPosts = posts.map((post) => ({
-      ...post,
-      id: post._id.toString(),
-      $id: post._id.toString(), // Compatibility with Appwrite frontend contract
-      $createdAt: post.createdAt,
-    }));
+    const formattedPosts = posts.map(formatPost);
 
     res.status(200).json({
       success: true,
@@ -123,12 +143,7 @@ export const getInfinitePosts = async (req: Request, res: Response): Promise<voi
     const documents = hasNextPage ? posts.slice(0, limit) : posts;
     const nextCursor = hasNextPage ? documents[documents.length - 1]._id.toString() : null;
 
-    const formattedDocs = documents.map((post) => ({
-      ...post,
-      id: post._id.toString(),
-      $id: post._id.toString(),
-      $createdAt: post.createdAt,
-    }));
+    const formattedDocs = documents.map(formatPost);
 
     res.status(200).json({
       success: true,
@@ -164,12 +179,7 @@ export const searchPosts = async (req: Request, res: Response): Promise<void> =>
       .populate("creator", "name username imageUrl bio id")
       .lean();
 
-    const formattedDocs = posts.map((post) => ({
-      ...post,
-      id: post._id.toString(),
-      $id: post._id.toString(),
-      $createdAt: post.createdAt,
-    }));
+    const formattedDocs = posts.map(formatPost);
 
     res.status(200).json({
       success: true,
@@ -204,12 +214,7 @@ export const getPostById = async (req: Request, res: Response): Promise<void> =>
 
     res.status(200).json({
       success: true,
-      post: {
-        ...post,
-        id: post._id.toString(),
-        $id: post._id.toString(),
-        $createdAt: post.createdAt,
-      },
+      post: formatPost(post),
     });
   } catch (error) {
     console.error("GetPostById Error:", error);
@@ -234,12 +239,7 @@ export const getUserPosts = async (req: Request, res: Response): Promise<void> =
       .populate("creator", "name username imageUrl bio id")
       .lean();
 
-    const formattedDocs = posts.map((post) => ({
-      ...post,
-      id: post._id.toString(),
-      $id: post._id.toString(),
-      $createdAt: post.createdAt,
-    }));
+    const formattedDocs = posts.map(formatPost);
 
     res.status(200).json({
       success: true,
@@ -302,7 +302,7 @@ export const updatePost = async (req: Request, res: Response): Promise<void> => 
     res.status(200).json({
       success: true,
       message: "Post updated successfully",
-      post: populated.toJSON(),
+      post: formatPost(populated),
     });
   } catch (error) {
     console.error("UpdatePost Error:", error);
@@ -404,7 +404,7 @@ export const likePost = async (req: Request, res: Response): Promise<void> => {
       post: {
         ...post.toJSON(),
         id: post._id.toString(),
-        $id: post._id.toString(),
+        _id: post._id.toString(),
         likes: post.likes.map((uid) => uid.toString()),
       },
     });
@@ -450,7 +450,7 @@ export const unlikePost = async (req: Request, res: Response): Promise<void> => 
       post: {
         ...post.toJSON(),
         id: post._id.toString(),
-        $id: post._id.toString(),
+        _id: post._id.toString(),
         likes: post.likes.map((uid) => uid.toString()),
       },
     });
@@ -490,10 +490,10 @@ export const savePost = async (req: Request, res: Response): Promise<void> => {
       message: "Post saved successfully",
       ...(saveRecord?.toJSON() || {}),
       id: saveRecord?._id?.toString(),
-      $id: saveRecord?._id?.toString(),
+      _id: saveRecord?._id?.toString(),
       post: {
         id: postId,
-        $id: postId,
+        _id: postId,
       },
     });
   } catch (error: any) {
@@ -562,12 +562,9 @@ export const getUserSavedPosts = async (req: Request, res: Response): Promise<vo
     const formattedPosts = savedRecords
       .filter((record) => record.post)
       .map((record) => {
-        const p = record.post as any;
+        const p = formatPost(record.post);
         return {
           ...p,
-          id: p._id.toString(),
-          $id: p._id.toString(),
-          $createdAt: p.createdAt,
           saveRecordId: record._id.toString(),
         };
       });
@@ -611,13 +608,16 @@ export const createComment = async (req: Request, res: Response): Promise<void> 
     const populated = await comment.populate("creator", "name username imageUrl bio id");
 
     const creatorObj = populated.creator as any;
+    const creatorId = creatorObj?._id?.toString() || creatorObj?.id;
     res.status(201).json({
       success: true,
       ...populated.toJSON(),
-      $id: populated._id.toString(),
+      id: populated._id.toString(),
+      _id: populated._id.toString(),
       creator: {
-        ...creatorObj.toJSON?.() || creatorObj,
-        $id: creatorObj._id?.toString() || creatorObj.id,
+        ...(creatorObj.toJSON?.() || creatorObj),
+        id: creatorId,
+        _id: creatorId,
       },
     });
   } catch (error) {
@@ -640,12 +640,12 @@ export const getPostComments = async (req: Request, res: Response): Promise<void
     const formatted = comments.map((c) => ({
       ...c,
       id: c._id.toString(),
-      $id: c._id.toString(),
+      _id: c._id.toString(),
       creator: c.creator
         ? {
             ...(c.creator as any),
-            id: (c.creator as any)._id?.toString(),
-            $id: (c.creator as any)._id?.toString(),
+            id: (c.creator as any)._id?.toString() || (c.creator as any).id,
+            _id: (c.creator as any)._id?.toString() || (c.creator as any).id,
           }
         : null,
     }));
@@ -677,8 +677,8 @@ export const getLikedPosts = async (req: Request, res: Response): Promise<void> 
     const formatted = posts.map((p) => ({
       ...p,
       id: p._id.toString(),
-      $id: p._id.toString(),
-      $createdAt: p.createdAt,
+      _id: p._id.toString(),
+      createdAt: p.createdAt,
     }));
 
     res.status(200).json({ success: true, documents: formatted });

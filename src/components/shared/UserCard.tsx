@@ -17,16 +17,16 @@ const UserCard = ({ user }: UserCardProps) => {
   const { mutate: unfollowUser, isLoading: isUnfollowingUser } = useUnfollowUser();
   const { data: followingObj } = useGetUserFollowing(currentUser.id);
   
-  const targetId = user.$id || (user as any).id || (user as any)._id;
+  const targetId = user.id || user._id || (user as any).$id;
 
   const isFollowing = 
     (currentUser.following && currentUser.following.includes(targetId)) ||
     Boolean(
       followingObj?.documents?.some(
         (record: any) =>
-          record.$id === targetId ||
           record.id === targetId ||
           record._id === targetId ||
+          record.$id === targetId ||
           record.following === targetId
       )
     );
@@ -50,7 +50,7 @@ const UserCard = ({ user }: UserCardProps) => {
   };
 
   return (
-    <Link to={`/profile/${user.$id}`} className="user-card">
+    <Link to={`/profile/${targetId}`} className="user-card">
       <img
         src={user.imageUrl || "/assets/icons/profile-placeholder.svg"}
         alt="creator"
@@ -71,7 +71,7 @@ const UserCard = ({ user }: UserCardProps) => {
         size="sm"
         onClick={handleFollow}
         disabled={isProcessing}
-        className={`px-5 ${isFollowing ? "shad-button_dark_4" : "shad-button_primary"} ${currentUser.id === user.$id && "hidden"}`}
+        className={`px-5 ${isFollowing ? "shad-button_dark_4" : "shad-button_primary"} ${(currentUser.id === targetId || (currentUser as any).$id === targetId) && "hidden"}`}
       >
         {isProcessing ? "Loading..." : isFollowing ? "Following" : "Follow"}
       </Button>

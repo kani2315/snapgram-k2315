@@ -12,10 +12,11 @@ const Saved = () => {
     .map((savePost: any) => {
       const p = typeof savePost.post === "object" ? savePost.post : null;
       if (!p) return null;
+      const id = p.id || p._id || p.$id;
       return {
         ...p,
-        $id: p.$id || p.id || p._id,
-        id: p.id || p.$id || p._id,
+        id,
+        _id: id,
         imageUrl: p.imageUrl,
         creator: p.creator || {
           name: currentUser?.name || "Creator",

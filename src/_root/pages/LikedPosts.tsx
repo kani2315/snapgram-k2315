@@ -4,7 +4,8 @@ import { IPostDocument } from "@/types";
 
 const LikedPosts = () => {
   const { data: currentUser } = useGetCurrentUser();
-  const { data: likedPostsData } = useGetLikedPosts(currentUser?.$id || "");
+  const userId = currentUser?.id || currentUser?._id || (currentUser as any)?.$id || "";
+  const { data: likedPostsData } = useGetLikedPosts(userId);
 
   if (!currentUser)
     return (
